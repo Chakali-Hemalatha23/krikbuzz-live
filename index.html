@@ -90,5 +90,43 @@
     loadMatches();
     setInterval(loadMatches, 3000);
   </script>
+  <div class="card">
+<h2>Fan Prediction: Who will win?</h2>
+<button onclick="vote('RCB')">Vote RCB</button>
+<button onclick="vote('SRH')">Vote SRH</button>
+<p id="voteResult">No votes yet. Be the first fan!</p>
+<h3>Leaderboard</h3>
+<p>1. Hemalatha - 120 pts</p>
+<p>2. Rahul - 100 pts</p>
+<p>3. Priya - 90 pts</p>
+</div>
+<script>
+let votes={RCB:0,SRH:0};
+function vote(team){
+votes[team]++;
+let total=votes.RCB+votes.SRH;
+document.getElementById('voteResult').innerText=
+'RCB: '+Math.round(votes.RCB/total*100)+'% | SRH: '+Math.round(votes.SRH/total*100)+'% | Total votes: '+total;
+}
+</script>
+<div class="card">
+<h2>Fan Chat</h2>
+<div id="chatBox">
+<p><b>Rahul:</b> RCB will win today!</p>
+<p><b>Priya:</b> SRH bowling is strong</p>
+</div>
+<input id="chatName" placeholder="Your name">
+<input id="chatMsg" placeholder="Type message">
+<button onclick="sendChat()">Send</button>
+</div>
+<script>
+function sendChat(){
+let name=document.getElementById('chatName').value||'Fan';
+let msg=document.getElementById('chatMsg').value;
+if(msg=='')return;
+document.getElementById('chatBox').innerHTML+='<p><b>'+name+':</b> '+msg+'</p>';
+document.getElementById('chatMsg').value='';
+}
+</script>
 </body>
 </html>
