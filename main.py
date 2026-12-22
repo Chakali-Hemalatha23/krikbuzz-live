@@ -87,6 +87,7 @@ def matches():
             striker, non_striker = non_striker, striker
     overs = f"{balls // 6}.{balls % 6}"
     crr = round(runs / (balls / 6), 2) if balls else 0
+    rrr = round((target - runs) / ((300 - balls) / 6), 2) if innings == 2 and balls < 300 and runs < target else 0
     if innings == 2 and runs >= target:
         status, info = "Finished", f"AUS won by {10 - wickets} wickets"
     elif innings == 2 and (wickets >= 10 or balls >= 300):
@@ -105,7 +106,7 @@ def matches():
         rrr = (target - runs) / (max(1, 300 - balls) / 6)
         ind_prob = min(95, max(5, int(rrr * 10)))
     return [
-        {"id": 1, "team1": "IND", "team2": "AUS", "batting": batting, "score": f"{runs}/{wickets}", "overs": overs, "crr": crr, "status": status, "info": info, "ind_prob": ind_prob, "aus_prob": 100 - ind_prob, "striker": striker, "non_striker": non_striker, "bowler": bowler["name"], "this_over": this_over, "scorecard": scorecard, "bowling_card": bowling_card, "commentary": commentary[:10]},
+        {"id": 1, "team1": "IND", "team2": "AUS", "batting": batting, "score": f"{runs}/{wickets}", "overs": overs, "crr": crr, "rrr": rrr, "status": status, "info": info, "ind_prob": ind_prob, "aus_prob": 100 - ind_prob, "striker": striker, "non_striker": non_striker, "bowler": bowler["name"], "this_over": this_over, "scorecard": scorecard, "bowling_card": bowling_card, "commentary": commentary[:10]},
         {"id": 2, "team1": "CSK", "team2": "MI", "batting": "CSK", "score": "Yet to bat", "overs": "0", "crr": 0, "status": "Upcoming", "info": "Match starts 7:30 PM", "ind_prob": 50, "aus_prob": 50, "striker": None, "non_striker": None, "bowler": "", "this_over": [], "scorecard": [], "bowling_card": [], "commentary": []}
     ]
 @app.get("/")

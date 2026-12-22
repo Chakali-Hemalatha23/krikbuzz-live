@@ -48,7 +48,7 @@
               <div class="teams">${m.team1} vs ${m.team2}</div>
               <div class="score">${m.batting} ${m.score} <small>(${m.overs} ov)</small></div>
               <p class="info"><b>${m.info}</b></p>
-              <p>CRR: <b>${m.crr}</b> &nbsp; Projected: <b>${Math.round(m.crr * 20)}</b> &nbsp; <span class="${m.status === 'Live' ? 'live' : 'upcoming'}">● ${m.status}</span></p>
+              <p>CRR: <b>${m.crr}</b> &nbsp; Projected: <b>${Math.round(m.crr * 20)}</b> &nbsp; <span class="${m.status === 'Live' ? 'live' : 'upcoming'}">● ${m.status}</span></p>  ${m.rrr ? '&nbsp; RRR: <b>' + m.rrr + '</b>' : ''}
               ${m.striker ? `
                 <p><b>Win Probability</b></p>
                 <div class="prob">
