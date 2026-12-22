@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>KrikBuzz Live</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial; background: #e5e7eb; margin: 0; color: #111827; }
+    header { background: #009270; color: white; padding: 16px 20px; font-size: 28px; font-weight: bold; }
+    header button { float: right; background: white; color: #009270; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .wrap { max-width: 800px; margin: 20px auto; padding: 0 12px; }
+    .card { background: white; padding: 18px; margin: 14px 0; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+    .teams { font-size: 22px; font-weight: bold; }
+    .score { font-size: 30px; font-weight: bold; margin: 10px 0; }
+    .info { color: #009270; font-size: 18px; }
+    .live { color: #dc2626; font-weight: bold; }
+    .upcoming { color: #009270; font-weight: bold; }
+    .bat { display: flex; justify-content: space-between; background: #f3f4f6; padding: 10px; border-radius: 8px; margin: 6px 0; }
+    .comm { border-top: 1px solid #e5e7eb; padding: 9px 0; }
+    .ball { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: #e5e7eb; align-items: center; justify-content: center; font-weight: bold; margin-right: 4px; font-size: 14px; }
+    .ball.w { background: #dc2626; color: white; }
+    .ball.b { background: #009270; color: white; }
+    .prob { display: flex; height: 24px; border-radius: 12px; overflow: hidden; margin: 8px 0; font-size: 12px; font-weight: bold; color: white; }
+    .prob div { display: flex; align-items: center; justify-content: center; transition: width .5s; white-space: nowrap; overflow: hidden; }
+    .ind { background: #2563eb; }
+    .aus { background: #eab308; color: #111827 !important; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f3f4f6; }
+    .out { color: #6b7280; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>KrikBuzz Live
+    <button onclick="resetMatch()">New Match</button>
+  </header>
+  <div class="wrap"><div id="matches">Loading...</div></div>
+  <script>
+    function resetMatch() {
+      fetch('/api/reset', { method: 'POST' }).then(() => loadMatches());
+    }
+    function loadMatches() {
+      fetch('/api/matches')
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById('matches').innerHTML = data.map(m => `
+            <div class="card">
+              <div class="teams">${m.team1} vs ${m.team2}</div>
+              <div class="score">${m.batting} ${m.score} <small>(${m.overs} ov)</small></div>
+              <p class="info"><b>${m.info}</b></p>
+              <p>CRR: <b>${m.crr}</b> &nbsp; <span class="${m.status === 'Live' ? 'live' : 'upcoming'}">● ${m.status}</span></p>
+              ${m.striker ? `
+                <p><b>Win Probability</b></p>
+                <div class="prob">
+                  <div class="ind" style="width:${m.ind_prob}%">IND ${m.ind_prob}%</div>
+                  <div class="aus" style="width:${m.aus_prob}%">AUS ${m.aus_prob}%</div>
+                </div>
+                <div class="bat"><span>${m.striker.name}*</span><b>${m.striker.runs} (${m.striker.balls})</b></div>
+                <div class="bat"><span>${m.non_striker.name}</span><b>${m.non_striker.runs} (${m.non_striker.balls})</b></div>
+                <p>Bowler: <b>${m.bowler}</b></p>
+                <p>This Over: ${m.this_over.map(b => `<span class="ball ${b === 'W' ? 'w' : (b === '4' || b === '6') ? 'b' : ''}">${b}</span>`).join('')}</p>
+                <h3>Scorecard - ${m.batting}</h3>
+                <table>
+                  <tr><th>Batter</th><th>R</th><th>B</th><th>SR</th></tr>
+                  ${m.scorecard.filter(p => p.balls > 0 || p.out || p.name === m.striker.name || p.name === m.non_striker.name).map(p => `
+                    <tr>
+                      <td><b>${p.name}${p.name === m.striker.name ? '*' : ''}</b><br><span class="out">${p.out || 'not out'}</span></td>
+                      <td><b>${p.runs}</b></td><td>${p.balls}</td>
+                      <td>${p.balls ? (p.runs / p.balls * 100).toFixed(1) : '0.0'}</td>
+                    </tr>`).join('')}
+                </table>
+                <h3>Bowling</h3>
+                <table>
+                  <tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>
+                  ${m.bowling_card.filter(b => b.balls > 0).map(b => `
+                    <tr>
+                      <td><b>${b.name}</b></td>
+                      <td>${Math.floor(b.balls / 6)}.${b.balls % 6}</td>
+                      <td>${b.runs}</td><td><b>${b.wickets}</b></td>
+                      <td>${(b.runs / (b.balls / 6)).toFixed(1)}</td>
+                    </tr>`).join('')}
+                </table>
+              ` : ''}
+              <h3>Commentary</h3>
+              ${m.commentary.map(c => `<div class="comm">${c}</div>`).join('')}
+            </div>
+          `).join('');
+        });
+    }
+    loadMatches();
+    setInterval(loadMatches, 3000);
+  </script>
+</body>
+</html>
