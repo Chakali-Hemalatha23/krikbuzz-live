@@ -96,7 +96,7 @@ def matches():
     else:
         status, info = "Live", "1st Innings"
     if innings == 1:
-        ind_prob = min(85, max(15, int(crr * 9))) if balls > 30 else 50
+        ind_prob = min(85, max(15, int(crr * 9 - wickets * 4))) if balls > 30 else 50
     elif runs >= target:
         ind_prob = 0
     elif wickets >= 10 or balls >= 300:
