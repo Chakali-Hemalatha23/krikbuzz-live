@@ -28,110 +28,174 @@
     th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #e5e7eb; }
     th { background: #f3f4f6; }
     .out { color: #6b7280; font-size: 13px; }
+    input { padding: 10px; margin: 4px 4px 4px 0; border: 1px solid #d1d5db; border-radius: 8px; }
+    .btn { background: #009270; color: white; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; margin: 4px 4px 4px 0; }
+    .btn2 { background: #111827; }
   </style>
 </head>
 <body>
   <header>KrikBuzz Live
     <button onclick="resetMatch()">New Match</button>
   </header>
-  <div class="wrap"><div id="matches">Loading...</div></div>
+  <div class="wrap">
+    <div class="card">
+      <b id="wsStatus">● Connecting live...</b>
+      <span id="userStatus"></span>
+    </div>
+    <div id="matches">Loading...</div>
+
+    <div class="card">
+      <h2>Fan Login</h2>
+      <input id="name" placeholder="Your name">
+      <input id="email" placeholder="Email">
+      <input id="password" type="password" placeholder="Password">
+      <br>
+      <button class="btn" onclick="auth('signup')">Sign Up</button>
+      <button class="btn btn2" onclick="auth('login')">Login</button>
+      <p id="authResult"></p>
+    </div>
+
+    <div class="card">
+      <h2>Fan Prediction: Runs in this over?</h2>
+      <button class="btn" onclick="vote('0-5')">0-5</button>
+      <button class="btn" onclick="vote('6-10')">6-10</button>
+      <button class="btn" onclick="vote('11+')">11+</button>
+      <p id="voteResult">Login chesi prediction cheyyi. Correct ayithe points vastayi.</p>
+      <h3>Leaderboard</h3>
+      <div id="leaderboard">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h2>Fan Chat</h2>
+      <div id="chatBox"></div>
+      <input id="chatMsg" placeholder="Type message">
+      <button class="btn" onclick="sendChat()">Send</button>
+      <p id="chatResult"></p>
+    </div>
+
+    <div class="card">
+      <h2>Ask KrikBuzz</h2>
+      <input id="askQ" placeholder="What is the score?" style="width:70%">
+      <button class="btn" onclick="askAI()">Ask</button>
+      <p id="askResult"></p>
+    </div>
+  </div>
+
   <script>
+    let token = localStorage.getItem('token') || '';
+    function headers() {
+      return {'Content-Type':'application/json', 'Authorization':'Bearer ' + token};
+    }
     function resetMatch() {
       fetch('/api/reset', { method: 'POST' }).then(() => loadMatches());
     }
     function loadMatches() {
-      fetch('/api/matches')
-        .then(r => r.json())
-        .then(data => {
-          document.getElementById('matches').innerHTML = data.map(m => `
-            <div class="card">
-              <div class="teams">${m.team1} vs ${m.team2}</div>
-              <div class="score">${m.batting} ${m.score} <small>(${m.overs} ov)</small></div>
-              <p class="info"><b>${m.info}</b></p>
-              <p>CRR: <b>${m.crr}</b> &nbsp; Projected: <b>${Math.round(m.crr * 20)}</b> &nbsp; <span class="${m.status === 'Live' ? 'live' : 'upcoming'}">● ${m.status}</span></p>  ${m.rrr ? '&nbsp; RRR: <b>' + m.rrr.toFixed(2) + '</b>' : ''}
-              ${m.striker ? `
-                <p><b>Win Probability</b></p>
-                <div class="prob">
-                  <div class="ind" style="width:${m.ind_prob}%">IND ${m.ind_prob}%</div>
-                  <div class="aus" style="width:${m.aus_prob}%">AUS ${m.aus_prob}%</div>
-                </div>
-                <div class="bat"><span>${m.striker.name}*</span><b>${m.striker.runs} (${m.striker.balls})</b></div>
-                <div class="bat"><span>${m.non_striker.name}</span><b>${m.non_striker.runs} (${m.non_striker.balls})</b></div>
-                <p>Bowler: <b>${m.bowler}</b></p>
-                <p>This Over: ${m.this_over.map(b => `<span class="ball ${b === 'W' ? 'w' : (b === '4' || b === '6') ? 'b' : ''}">${b}</span>`).join('')}</p>
-                <p><b>Partnership:</b> ${m.striker.runs + m.non_striker.runs} runs (${m.striker.balls + m.non_striker.balls} balls)</p>
-                <h3>Scorecard - ${m.batting}</h3>
-                <table>
-                  <tr><th>Batter</th><th>R</th><th>B</th><th>SR</th></tr>
-                  ${m.scorecard.filter(p => p.balls > 0 || p.out || p.name === m.striker.name || p.name === m.non_striker.name).map(p => `
-                    <tr>
-                      <td><b>${p.name}${p.name === m.striker.name ? '*' : ''}</b><br><span class="out">${p.out || 'not out'}</span></td>
-                      <td><b>${p.runs}</b></td><td>${p.balls}</td>
-                      <td>${p.balls ? (p.runs / p.balls * 100).toFixed(1) : '0.0'}</td>
-                    </tr>`).join('')}
-                </table>
-                <h3>Bowling</h3>
-                <table>
-                  <tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>
-                  ${m.bowling_card.filter(b => b.balls > 0).map(b => `
-                    <tr>
-                      <td><b>${b.name}</b></td>
-                      <td>${Math.floor(b.balls / 6)}.${b.balls % 6}</td>
-                      <td>${b.runs}</td><td><b>${b.wickets}</b></td>
-                      <td>${(b.runs / (b.balls / 6)).toFixed(1)}</td>
-                    </tr>`).join('')}
-                </table>
-              ` : ''}
-              <h3>Commentary</h3>
-              ${m.commentary.map(c => `<div class="comm">${c}</div>`).join('')}
-            </div>
-          `).join('');
-        });
+      fetch('/api/matches').then(r => r.json()).then(data => {
+        document.getElementById('matches').innerHTML = data.map(m => `
+          <div class="card">
+            <div class="teams">${m.team1} vs ${m.team2}</div>
+            <div class="score">${m.batting} ${m.score} <small>(${m.overs} ov)</small></div>
+            <p class="info"><b>${m.info}</b></p>
+            <p>CRR: <b>${m.crr}</b> &nbsp; Projected: <b>${Math.round(m.crr * 20)}</b> &nbsp; <span class="${m.status === 'Live' ? 'live' : 'upcoming'}">● ${m.status}</span>${m.rrr ? ' &nbsp; RRR: <b>' + m.rrr.toFixed(2) + '</b>' : ''}</p>
+            ${m.striker ? `
+              <p><b>Win Probability</b></p>
+              <div class="prob">
+                <div class="ind" style="width:${m.ind_prob}%">IND ${m.ind_prob}%</div>
+                <div class="aus" style="width:${m.aus_prob}%">AUS ${m.aus_prob}%</div>
+              </div>
+              <div class="bat"><span>${m.striker.name}*</span><b>${m.striker.runs} (${m.striker.balls})</b></div>
+              <div class="bat"><span>${m.non_striker.name}</span><b>${m.non_striker.runs} (${m.non_striker.balls})</b></div>
+              <p>Bowler: <b>${m.bowler}</b></p>
+              <p>This Over: ${m.this_over.map(b => `<span class="ball ${b === 'W' ? 'w' : (b === '4' || b === '6') ? 'b' : ''}">${b}</span>`).join('')}</p>
+              <p><b>Partnership:</b> ${m.striker.runs + m.non_striker.runs} runs (${m.striker.balls + m.non_striker.balls} balls)</p>
+              <h3>Scorecard - ${m.batting}</h3>
+              <table>
+                <tr><th>Batter</th><th>R</th><th>B</th><th>SR</th></tr>
+                ${m.scorecard.filter(p => p.balls > 0 || p.out || p.name === m.striker.name || p.name === m.non_striker.name).map(p => `
+                  <tr>
+                    <td><b>${p.name}${p.name === m.striker.name ? '*' : ''}</b><br><span class="out">${p.out || 'not out'}</span></td>
+                    <td><b>${p.runs}</b></td><td>${p.balls}</td>
+                    <td>${p.balls ? (p.runs / p.balls * 100).toFixed(1) : '0.0'}</td>
+                  </tr>`).join('')}
+              </table>
+              <h3>Bowling</h3>
+              <table>
+                <tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>
+                ${m.bowling_card.filter(b => b.balls > 0).map(b => `
+                  <tr>
+                    <td><b>${b.name}</b></td>
+                    <td>${Math.floor(b.balls / 6)}.${b.balls % 6}</td>
+                    <td>${b.runs}</td><td><b>${b.wickets}</b></td>
+                    <td>${(b.runs / (b.balls / 6)).toFixed(1)}</td>
+                  </tr>`).join('')}
+              </table>
+            ` : ''}
+            <h3>Commentary</h3>
+            ${m.commentary.map(c => `<div class="comm">${c}</div>`).join('')}
+          </div>`).join('');
+      });
     }
-    loadMatches();
+    async function auth(type) {
+      let body = {name: document.getElementById('name').value,
+                  email: document.getElementById('email').value,
+                  password: document.getElementById('password').value};
+      let r = await fetch('/api/auth/' + type, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+      let d = await r.json();
+      if (r.ok) {
+        token = d.token; localStorage.setItem('token', token);
+        document.getElementById('authResult').innerText = 'Welcome ' + d.user.name + '! Points: ' + d.user.points;
+        document.getElementById('userStatus').innerText = ' | Logged in as ' + d.user.name;
+        loadLeaderboard();
+      } else {
+        document.getElementById('authResult').innerText = d.detail || 'Error';
+      }
+    }
+    async function vote(bucket) {
+      if (!token) { document.getElementById('voteResult').innerText = 'Mundhu login cheyyi bro'; return; }
+      let r = await fetch('/api/matches/demo/predictions', {method:'POST', headers: headers(), body: JSON.stringify({bucket: bucket})});
+      let d = await r.json();
+      document.getElementById('voteResult').innerText = r.ok ?
+        'Prediction saved: ' + d.bucket + ' runs in over ' + d.over : (d.detail || 'Error');
+    }
+    function loadLeaderboard() {
+      fetch('/api/matches/demo/leaderboard').then(r => r.json()).then(rows => {
+        document.getElementById('leaderboard').innerHTML = rows.length ?
+          rows.map((u,i) => `<p>${i+1}. ${u.name} - ${u.points} pts</p>`).join('') :
+          '<p>No fans yet. Be the first!</p>';
+      });
+    }
+    function loadChat() {
+      fetch('/api/matches/demo/chat').then(r => r.json()).then(rows => {
+        document.getElementById('chatBox').innerHTML =
+          rows.map(m => `<p><b>${m.name}:</b> ${m.message}</p>`).join('') || '<p>No messages yet</p>';
+      });
+    }
+    async function sendChat() {
+      if (!token) { document.getElementById('chatResult').innerText = 'Mundhu login cheyyi bro'; return; }
+      let msg = document.getElementById('chatMsg').value;
+      if (!msg) return;
+      let r = await fetch('/api/matches/demo/chat', {method:'POST', headers: headers(), body: JSON.stringify({message: msg})});
+      let d = await r.json();
+      if (r.ok) { document.getElementById('chatMsg').value=''; loadChat(); }
+      else document.getElementById('chatResult').innerText = d.detail || 'Error';
+    }
+    async function askAI() {
+      let q = document.getElementById('askQ').value;
+      let r = await fetch('/api/matches/demo/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question: q})});
+      let d = await r.json();
+      document.getElementById('askResult').innerText = d.answer || 'Error';
+    }
+    let ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onopen = () => document.getElementById('wsStatus').innerText = '● LIVE via WebSocket';
+    ws.onmessage = () => { loadMatches(); loadLeaderboard(); };
+    ws.onclose = () => document.getElementById('wsStatus').innerText = '● Live (polling)';
+    loadMatches(); loadLeaderboard(); loadChat();
     setInterval(loadMatches, 3000);
+    setInterval(loadChat, 5000);
   </script>
-  <div class="card">
-<h2>Fan Prediction: Who will win?</h2>
-<button onclick="vote('RCB')">Vote RCB</button>
-<button onclick="vote('SRH')">Vote SRH</button>
-<p id="voteResult">No votes yet. Be the first fan!</p>
-<h3>Leaderboard</h3>
-<p>1. Hemalatha - 120 pts</p>
-<p>2. Rahul - 100 pts</p>
-<p>3. Priya - 90 pts</p>
-</div>
-<script>
-let votes={RCB:0,SRH:0};
-function vote(team){
-votes[team]++;
-let total=votes.RCB+votes.SRH;
-document.getElementById('voteResult').innerText=
-'RCB: '+Math.round(votes.RCB/total*100)+'% | SRH: '+Math.round(votes.SRH/total*100)+'% | Total votes: '+total;
-}
-</script>
-<div class="card">
-<h2>Fan Chat</h2>
-<div id="chatBox">
-<p><b>Rahul:</b> RCB will win today!</p>
-<p><b>Priya:</b> SRH bowling is strong</p>
-</div>
-<input id="chatName" placeholder="Your name">
-<input id="chatMsg" placeholder="Type message">
-<button onclick="sendChat()">Send</button>
-</div>
-<script>
-function sendChat(){
-let name=document.getElementById('chatName').value||'Fan';
-let msg=document.getElementById('chatMsg').value;
-if(msg=='')return;
-document.getElementById('chatBox').innerHTML+='<p><b>'+name+':</b> '+msg+'</p>';
-document.getElementById('chatMsg').value='';
-}
-</script>
-<footer style="text-align:center;padding:20px;color:#555;font-family:Arial">
-  Developed by <b>Hemalatha</b><br>
-  Instagram: <a href="https://instagram.com/hemahemalatha167" target="_blank" style="color:#16a34a;text-decoration:none;font-weight:bold">@hemahemalatha167</a>
-</footer>
+  <footer style="text-align:center;padding:20px;color:#555;font-family:Arial">
+    Developed by <b>Hemalatha</b><br>
+    Instagram: <a href="https://instagram.com/hemahemalatha167" target="_blank" style="color:#16a34a;text-decoration:none;font-weight:bold">@hemahemalatha167</a>
+  </footer>
 </body>
 </html>
