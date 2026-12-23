@@ -48,7 +48,7 @@
               <div class="teams">${m.team1} vs ${m.team2}</div>
               <div class="score">${m.batting} ${m.score} <small>(${m.overs} ov)</small></div>
               <p class="info"><b>${m.info}</b></p>
-              <p>CRR: <b>${m.crr}</b> &nbsp; Projected: <b>${Math.round(m.crr * 20)}</b> &nbsp; <span class="${m.status === 'Live' ? 'live' : 'upcoming'}">● ${m.status}</span></p>  ${m.rrr ? '&nbsp; RRR: <b>' + m.rrr + '</b>' : ''}
+              <p>CRR: <b>${m.crr}</b> &nbsp; Projected: <b>${Math.round(m.crr * 20)}</b> &nbsp; <span class="${m.status === 'Live' ? 'live' : 'upcoming'}">● ${m.status}</span></p>  ${m.rrr ? '&nbsp; RRR: <b>' + m.rrr.toFixed(2) + '</b>' : ''}
               ${m.striker ? `
                 <p><b>Win Probability</b></p>
                 <div class="prob">
@@ -59,6 +59,7 @@
                 <div class="bat"><span>${m.non_striker.name}</span><b>${m.non_striker.runs} (${m.non_striker.balls})</b></div>
                 <p>Bowler: <b>${m.bowler}</b></p>
                 <p>This Over: ${m.this_over.map(b => `<span class="ball ${b === 'W' ? 'w' : (b === '4' || b === '6') ? 'b' : ''}">${b}</span>`).join('')}</p>
+                <p><b>Partnership:</b> ${m.striker.runs + m.non_striker.runs} runs (${m.striker.balls + m.non_striker.balls} balls)</p>
                 <h3>Scorecard - ${m.batting}</h3>
                 <table>
                   <tr><th>Batter</th><th>R</th><th>B</th><th>SR</th></tr>
@@ -128,5 +129,9 @@ document.getElementById('chatBox').innerHTML+='<p><b>'+name+':</b> '+msg+'</p>';
 document.getElementById('chatMsg').value='';
 }
 </script>
+<footer style="text-align:center;padding:20px;color:#555;font-family:Arial">
+  Developed by <b>Hemalatha</b><br>
+  Instagram: <a href="https://instagram.com/hemahemalatha167" target="_blank" style="color:#16a34a;text-decoration:none;font-weight:bold">@hemahemalatha167</a>
+</footer>
 </body>
 </html>
