@@ -1,49 +1,41 @@
 # KrikBuzz Live
 
-Live cricket ball-by-ball feed with predictions, fan chat and AI commentary.
+A real-time cricket fan engagement app with live ball-by-ball updates, fan predictions, leaderboard, chat, and an Ask feature.
 
-**Live Link:** https://krikbuzz-live-9avn.onrender.com
+**Live:** https://krikbuzz-live-9avn.onrender.com
+**API Docs:** https://krikbuzz-live-9avn.onrender.com/docs
 
 ## Features
-- Live match score with auto refresh
-- Ball by ball commentary
-- Batting scorecard and bowling figures
-- Partnership and win probability
-- Fan prediction with vote percentage
+- Live match simulation with ball-by-ball commentary
+- Scorecard, bowling figures, win probability, CRR/RRR
+- Real-time updates over WebSocket
+- Fan signup/login with token authentication
+- Over prediction game (0-5 / 6-10 / 11+ runs) with points and streaks
 - Leaderboard
-- Fan chat
-- Upcoming matches
+- Fan chat with moderation and rate limiting
+- Ask KrikBuzz: score, target, striker, win probability
 
 ## Tech Stack
-- Python
-- FastAPI
-- HTML, CSS, JavaScript
-- WebSocket
+- Backend: Python, FastAPI
+- Frontend: HTML, CSS, JavaScript
+- Real-time: WebSockets
 - Deployment: Render
 
-## Setup
-1. Clone this repository
-2. Install packages: `pip install -r requirements.txt`
-3. Run: `python main.py`
-4. Open the local link shown in the terminal
+## API
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/health | Health check |
+| POST | /api/auth/signup | Create account |
+| POST | /api/auth/login | Login |
+| GET | /api/matches | Live match data |
+| POST | /api/matches/{id}/predictions | Submit prediction |
+| GET | /api/matches/{id}/leaderboard | Leaderboard |
+| POST | /api/matches/{id}/chat | Post chat message |
+| GET | /api/matches/{id}/chat | Get chat messages |
+| POST | /api/matches/{id}/ask | Ask a question |
+| WS | /ws | Live ball updates |
 
-## Environment Variables
-No environment variables are required. See `.env.example`.
-
-## Test Logins
-No login is required. Open the live link and use Fan Chat and Fan Prediction directly.
-
-## Feature Status
-- Live score, commentary, scorecard: Working
-- Partnership and win probability: Working
-- Fan prediction and leaderboard: Working
-- Fan chat: Working
-- Real live-score API: Planned
-- User accounts and database: Planned
-
-## AI Usage Log
-AI was used for debugging, UI ideas, Render deployment guidance, and documentation. All features were tested manually on the live link.
-
-## Developed By
-Hemalatha
-Instagram: @hemahemalatha167
+## Run Locally
+```bash
+pip install fastapi uvicorn
+uvicorn main:app --reload
