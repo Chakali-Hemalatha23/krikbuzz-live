@@ -1,27 +1,41 @@
 # KrikBuzz Live
 
-Live cricket ball-by-ball feed with predictions, fan chat and AI commentary.
+A real-time cricket fan engagement app with live ball-by-ball updates, fan predictions, leaderboard, chat, and an Ask feature.
+
+**Live:** https://krikbuzz-live-9avn.onrender.com
+**API Docs:** https://krikbuzz-live-9avn.onrender.com/docs
 
 ## Features
-- Live match score with auto refresh
-- Ball by ball commentary
-- Batting scorecard and bowling figures
-- Win probability
-- Fan prediction with vote percentage
+- Live match simulation with ball-by-ball commentary
+- Scorecard, bowling figures, win probability, CRR/RRR
+- Real-time updates over WebSocket
+- Fan signup/login with token authentication
+- Over prediction game (0-5 / 6-10 / 11+ runs) with points and streaks
 - Leaderboard
-- Fan chat
-- Upcoming matches
+- Fan chat with moderation and rate limiting
+- Ask KrikBuzz: score, target, striker, win probability
 
 ## Tech Stack
-- Python
-- FastAPI
-- HTML, CSS, JavaScript
-- WebSocket
+- Backend: Python, FastAPI
+- Frontend: HTML, CSS, JavaScript
+- Real-time: WebSockets
+- Deployment: Render
 
-## How to Run
-1. Install packages:
-   pip install -r requirements.txt
-2. Start the server:
-   uvicorn main:app --reload
-3. Open in browser:
-   http://127.0.0.1:8000
+## API
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/health | Health check |
+| POST | /api/auth/signup | Create account |
+| POST | /api/auth/login | Login |
+| GET | /api/matches | Live match data |
+| POST | /api/matches/{id}/predictions | Submit prediction |
+| GET | /api/matches/{id}/leaderboard | Leaderboard |
+| POST | /api/matches/{id}/chat | Post chat message |
+| GET | /api/matches/{id}/chat | Get chat messages |
+| POST | /api/matches/{id}/ask | Ask a question |
+| WS | /ws | Live ball updates |
+
+## Run Locally
+```bash
+pip install fastapi uvicorn
+uvicorn main:app --reload
