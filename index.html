@@ -33,11 +33,39 @@
 <body>
   <header>KrikBuzz Live
     <button onclick="resetMatch()">New Match</button>
+    <button onclick="showLogin()">Log in</button>
   </header>
+    <div id="loginBox" style="display:none; max-width:800px; margin:14px auto; background:white; padding:18px; border-radius:12px;">
+    <h3>Log in</h3>
+    <input id="username" placeholder="Username" style="padding:10px; margin:5px;">
+    <input id="password" type="password" placeholder="Password" style="padding:10px; margin:5px;">
+    <button onclick="login()" style="padding:10px 16px;">Log in</button>
+    <p id="loginMsg"></p>
+    <small>Demo: demo / demo123</small>
+  </div>
   <div class="wrap"><div id="matches">Loading...</div></div>
   <script>
     function resetMatch() {
       fetch('/api/reset', { method: 'POST' }).then(() => loadMatches());
+    }
+        function showLogin() {
+      const box = document.getElementById('loginBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+    function login() {
+      fetch('/api/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          username: document.getElementById('username').value,
+          password: document.getElementById('password').value
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('loginMsg').innerText =
+          data.status === 'ok' ? 'Welcome ' + data.username + '!' : data.message;
+      });
     }
     function loadMatches() {
       fetch('/api/matches')
