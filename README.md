@@ -39,3 +39,16 @@ A real-time cricket fan engagement app with live ball-by-ball updates, fan predi
 ```bash
 pip install fastapi uvicorn
 uvicorn main:app --reload
+
+```
+
+## Demo
+1. Open the live link above
+2. Create an account with **Sign Up**, then **Login**
+3. Make an over prediction, chat with fans, and try **Ask KrikBuzz**
+
+## Screenshot
+![KrikBuzz Live](screenshots/home.png)
+
+## Author
+Built by **Hemalatha**
